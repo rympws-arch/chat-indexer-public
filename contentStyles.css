@@ -1,0 +1,1952 @@
+/* =========================================================
+   Chat Indexer for ChatGPT - contentStyles.css
+   Structure:
+   1) Base vars & theme vars
+   2) Dock root/layout
+   3) Handle / pin
+   4) Dock body / header / toolbar / search
+   5) Cards & content
+   6) Buttons / icons
+   7) Toasts & tooltips
+   8) Scrollbar
+   9) Animations
+   ========================================================= */
+
+/* ---------- Base vars ---------- */
+:root {
+  --ci-dock-width: 360px;
+
+  /* tab size */
+  --ci-handle-width: 48px;
+  --ci-handle-height: clamp(96px, 15vh, 170px);
+
+  --ci-radius: 14px;
+  --ci-pill: 999px;
+  --ci-glow-size: 160px;
+  --ci-toolbar-pad: 6px;
+  --ci-toolbar-gap: 8px;
+  --ci-search-collapsed-size: 32px;
+  --ci-inner-radius: clamp(0px, calc(var(--ci-radius) - var(--ci-toolbar-pad)), var(--ci-radius));
+  --ci-card-gap: 6px;
+  --ci-scrollbar-size: 5px;
+  --ci-right-offset: 0px;
+  --ci-dock-shift-duration: 0.5s;
+  --ci-dock-shift-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ci-dock-open-duration: 0.5s;
+  --ci-dock-close-duration: 0.6723s;
+  --ci-tooltip-fill: rgba(0, 0, 0, 0.85);
+  --ci-tooltip-border: var(--ci-divider);
+
+  /* pin size/position (fixed) */
+  --ci-pin-size: 12px;
+  --ci-pin-top: 20px;
+
+  /* edge hover trigger */
+  --ci-edge-width-mult: 3;
+  --ci-edge-top: 10vh;
+  --ci-edge-height: 80vh;
+  --ci-card-border: 1px;
+}
+
+/* Theme variables are controlled by contentScript via html[data-ci-theme] */
+html[data-ci-theme="dark"] {
+  --ci-bg: #181818;
+  --ci-fg: rgba(255, 255, 255, 0.92);
+  --ci-muted: rgba(255, 255, 255, 0.62);
+  --ci-border: rgba(255, 255, 255, 0.14);
+  --ci-dock-border: #272727;
+
+  --ci-divider: rgba(255, 255, 255, 0.08);
+  --ci-icon-hover: rgba(255, 255, 255, 0.12);
+  --ci-group-bg: rgba(255, 255, 255, 0.045);
+  --ci-search-placeholder-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%23c4c6cf'><path d='M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z'/></svg>");
+  --ci-bg-grad-top: rgba(26, 26, 26, 1);
+  --ci-bg-grad-bottom: rgba(16, 16, 16, 1);
+  --ci-inner-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  --ci-tab-glow: rgba(59, 120, 168, 0.7);
+  --ci-tab-glow-soft: rgba(59, 120, 168, 0.25);
+  --ci-card: rgba(255, 255, 255, 0.06);
+  --ci-card2: rgba(255, 255, 255, 0.04);
+  --ci-dock-shadow: -10px 0 26px rgba(0, 0, 0, 0.16);
+
+  --ci-input-bg: rgba(255, 255, 255, 0.06);
+  --ci-btn-bg: rgba(255, 255, 255, 0.08);
+  --ci-btn-hover: rgba(255, 255, 255, 0.13);
+
+  --ci-handle-bg: #272a2f;
+  --ci-handle-hover: #272a2f;
+  --ci-handle-fg: #c4c6cf;
+  --ci-pin-toggle: #b0b0b0;
+  --ci-pin-toggle-active: #f2f2f2;
+
+  --ci-highlight: rgba(255, 235, 59, 0.22);
+  --ci-highlight-border: rgba(255, 235, 59, 0.35);
+  --ci-scrollbar-thumb: rgba(255, 255, 255, 0.18);
+  --ci-scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
+
+  --ci-accent: #9ccaff;
+  --ci-accent-soft: rgba(156, 202, 255, 0.12);
+
+  /* Material 3 roles (tonal palette from seed #315E87); surfaces stay
+     translucent so the dock blends with each chat site's own background. */
+  --ci-m3-primary: #9ccaff;
+  --ci-m3-on-primary: #003256;
+  --ci-m3-secondary-container: #36475a;
+  --ci-m3-on-secondary-container: #d6e4f7;
+  --ci-m3-surface-container: rgba(255, 255, 255, 0.06);
+  --ci-m3-surface-container-high: rgba(255, 255, 255, 0.09);
+  --ci-m3-on-surface: #e2e2e9;
+  --ci-m3-on-surface-variant: #c4c6cf;
+  --ci-m3-outline-variant: rgba(255, 255, 255, 0.16);
+  --ci-row-hover: rgba(255, 255, 255, 0.055);
+}
+
+html[data-ci-theme="light"] {
+  --ci-bg: #F9F9F9;
+  --ci-fg: rgba(0, 0, 0, 0.86);
+  --ci-muted: rgba(0, 0, 0, 0.58);
+  --ci-border: rgba(0, 0, 0, 0.14);
+  --ci-dock-border: #EEEEEE;
+
+  --ci-divider: rgba(0, 0, 0, 0.08);
+  --ci-icon-hover: rgba(0, 0, 0, 0.08);
+  --ci-group-bg: rgba(0, 0, 0, 0.06);
+  --ci-search-placeholder-icon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%2344474e'><path d='M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z'/></svg>");
+  --ci-bg-grad-top: rgba(255, 255, 255, 1);
+  --ci-bg-grad-bottom: rgba(246, 248, 250, 1);
+  --ci-inner-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  --ci-tab-glow: rgba(44, 92, 134, 0.55);
+  --ci-tab-glow-soft: rgba(44, 92, 134, 0.18);
+  --ci-card: rgba(0, 0, 0, 0.04);
+  --ci-card2: rgba(0, 0, 0, 0.03);
+  --ci-dock-shadow: -10px 0 22px rgba(0, 0, 0, 0.08);
+
+  --ci-input-bg: rgba(0, 0, 0, 0.04);
+  --ci-btn-bg: rgba(0, 0, 0, 0.06);
+  --ci-btn-hover: rgba(0, 0, 0, 0.10);
+
+  --ci-handle-bg: #e6e8ef;
+  --ci-handle-hover: #e6e8ef;
+  --ci-handle-fg: #44474e;
+  --ci-pin-toggle: #6f7a86;
+  --ci-pin-toggle-active: #2c5c86;
+
+  --ci-highlight: rgba(255, 235, 59, 0.25);
+  --ci-highlight-border: rgba(255, 235, 59, 0.40);
+  --ci-scrollbar-thumb: rgba(0, 0, 0, 0.18);
+  --ci-scrollbar-thumb-hover: rgba(0, 0, 0, 0.32);
+
+  --ci-accent: #2f5f8a;
+  --ci-accent-soft: rgba(47, 95, 138, 0.09);
+
+  /* Material 3 roles (tonal palette from seed #315E87) */
+  --ci-m3-primary: #2f5f8a;
+  --ci-m3-on-primary: #ffffff;
+  --ci-m3-secondary-container: #d6e4f7;
+  --ci-m3-on-secondary-container: #0e1d2a;
+  --ci-m3-surface-container: rgba(0, 0, 0, 0.045);
+  --ci-m3-surface-container-high: rgba(0, 0, 0, 0.065);
+  --ci-m3-on-surface: #1a1c20;
+  --ci-m3-on-surface-variant: #44474e;
+  --ci-m3-outline-variant: rgba(0, 0, 0, 0.12);
+  --ci-row-hover: rgba(0, 0, 0, 0.045);
+}
+
+/* =========================================================
+   Dock root: zero-size + transparent (prevents black bands)
+   ========================================================= */
+#ci-dock {
+  position: fixed !important;
+  top: 0 !important;
+  right: var(--ci-right-offset) !important;
+  --ci-dock-transition-duration: var(--ci-dock-open-duration);
+  --ci-handle-scale: 0.7;
+  --ci-boundary-gap: var(--ci-card-gap);
+
+  width: 0 !important;
+  height: 0 !important;
+
+  background: transparent !important;
+  box-shadow: none !important;
+
+  pointer-events: none !important;
+  z-index: 2147483646 !important;
+}
+
+#ci-dock:not(.ci-open) {
+  --ci-dock-transition-duration: var(--ci-dock-close-duration);
+}
+
+#ci-dock.ci-open {
+  --ci-handle-scale: 0.9;
+}
+
+#ci-dock,
+#ci-dock *,
+#ci-dock *::before,
+#ci-dock *::after {
+  box-sizing: border-box !important;
+}
+
+html[data-ci-disabled="1"] #ci-dock,
+html[data-ci-disabled="1"] #ci-dock-edge-trigger,
+html[data-ci-disabled="1"] #ci-toast {
+  display: none !important;
+}
+
+/* Right-edge hover trigger (40% vertical band) */
+#ci-dock-edge-trigger {
+  position: fixed !important;
+  right: var(--ci-right-offset) !important;
+  top: var(--ci-edge-top) !important;
+  width: calc(var(--ci-handle-width) * var(--ci-edge-width-mult)) !important;
+  height: var(--ci-edge-height) !important;
+  background: transparent !important;
+  pointer-events: auto !important;
+  z-index: 2147483645 !important;
+}
+
+/* =========================================================
+   HANDLE (Tab)
+   Rectangular with rounded left corners (Q-card style).
+   ========================================================= */
+#ci-dock-handle {
+  position: fixed !important;
+  top: 50% !important;
+  right: var(--ci-right-offset) !important;
+  transform-origin: right center !important;
+  transform: translateY(-50%) scale(var(--ci-handle-scale)) !important;
+
+  width: var(--ci-handle-width) !important;
+  height: var(--ci-handle-height) !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transition: right var(--ci-dock-transition-duration) var(--ci-dock-shift-ease),
+    transform var(--ci-dock-transition-duration) var(--ci-dock-shift-ease),
+    background 0.2s ease,
+    opacity 0.2s ease !important;
+
+  background: var(--ci-handle-bg) !important;
+  color: var(--ci-handle-fg) !important;
+  opacity: 1 !important;
+
+  border: none !important;
+  border-top-left-radius: var(--ci-radius) !important;
+  border-bottom-left-radius: var(--ci-radius) !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  overflow: hidden !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
+}
+
+#ci-dock-handle::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 8px !important;
+  bottom: 8px !important;
+  width: 2px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, transparent, var(--ci-tab-glow), transparent) !important;
+  box-shadow: 0 0 8px var(--ci-tab-glow-soft) !important;
+  opacity: 0 !important;
+  transition: opacity 0.2s ease !important;
+  pointer-events: none !important;
+}
+
+@keyframes ciHandleSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(28px, -50%) scale(var(--ci-handle-scale));
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%) scale(var(--ci-handle-scale));
+  }
+}
+
+#ci-dock-handle.ci-handle-enter {
+  animation: ciHandleSlideIn 0.18s ease-out both;
+  will-change: opacity, transform;
+}
+
+#ci-dock-handle:hover {
+  background: var(--ci-handle-hover) !important;
+  opacity: 1 !important;
+}
+
+#ci-dock-handle:hover::after {
+  opacity: 1 !important;
+}
+
+/* vertical label */
+#ci-dock-handle .ci-handle-label {
+  position: relative !important;
+  writing-mode: vertical-rl !important;
+  text-orientation: mixed !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  font-family: "Meiryo", "Meiryo UI", sans-serif !important;
+  letter-spacing: 0.14em !important;
+  user-select: none !important;
+  z-index: 1 !important;
+}
+
+/* Pin icon when fixed (mono SVG) */
+#ci-dock.ci-pinned #ci-dock-handle .ci-handle-label {
+  padding-top: 0 !important;
+  transform: none !important;
+}
+
+#ci-pin-icon {
+  position: absolute !important;
+  top: var(--ci-pin-top) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  transform-origin: center !important;
+  width: var(--ci-pin-size) !important;
+  height: var(--ci-pin-size) !important;
+  display: none !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#ci-dock.ci-pinned #ci-pin-icon {
+  display: block !important;
+}
+
+/* When open: attach handle to the LEFT edge of the panel */
+#ci-dock.ci-open #ci-dock-handle {
+  right: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+}
+
+/* Optional: pinned state visuals (nice-to-have) */
+#ci-dock.ci-pinned #ci-dock-handle {
+  opacity: 1 !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.30) !important;
+}
+
+/* =========================================================
+   DOCK BODY (Index panel)
+   - Only visible when open
+   ========================================================= */
+#ci-dock-body {
+  position: fixed !important;
+  top: 0 !important;
+  right: var(--ci-right-offset) !important;
+
+  width: var(--ci-dock-width) !important;
+  height: 100vh !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+  transform: translateX(100%) !important;
+  transition: transform var(--ci-dock-transition-duration) var(--ci-dock-shift-ease), opacity 0.2s ease !important;
+
+  box-sizing: border-box !important;
+  background: linear-gradient(180deg, var(--ci-bg-grad-top), var(--ci-bg-grad-bottom)) !important;
+  color: var(--ci-fg) !important;
+
+  border-left: 1px solid var(--ci-dock-border, var(--ci-border)) !important;
+  box-shadow: var(--ci-dock-shadow) !important;
+
+  padding: var(--ci-card-gap) 10px 12px 10px !important;
+  overflow: hidden !important;
+}
+
+#ci-dock.ci-open #ci-dock-body {
+  pointer-events: auto !important;
+  opacity: 1 !important;
+  transform: translateX(0) !important;
+}
+
+/* When dock is open, reserve space for the panel */
+html[data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]):not([data-ci-site="gemini"]):not([data-ci-site="claude"]) main:not([data-slot="conversation"]),
+html[data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]):not([data-ci-site="gemini"]):not([data-ci-site="claude"]) [role="main"]:not([data-slot="conversation"]) {
+  margin-right: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right !important;
+}
+
+html[data-ci-dock-mode="shrink"]:not([data-ci-site="gemini"]):not([data-ci-site="claude"]) main:not([data-slot="conversation"]),
+html[data-ci-dock-mode="shrink"]:not([data-ci-site="gemini"]):not([data-ci-site="claude"]) [role="main"]:not([data-slot="conversation"]) {
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right !important;
+}
+
+/* ChatGPT new shell (ds-document-layout / Octane): avoid expanding the CSS Grid track
+   and shift the fixed composer & top header away from the pinned dock. */
+html[data-ci-site="chatgpt"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) main[data-slot="conversation"] {
+  margin-right: 0 !important;
+  padding-right: calc(var(--ci-dock-width) + var(--ci-right-offset) + 16px) !important;
+  box-sizing: border-box !important;
+  transition: padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: padding-right !important;
+}
+
+html[data-ci-site="chatgpt"][data-ci-dock-mode="shrink"] main[data-slot="conversation"] {
+  transition: padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: padding-right !important;
+}
+
+html[data-ci-site="chatgpt"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) footer[data-ds-composer] {
+  right: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+  inset-inline-end: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+  width: auto !important;
+  transition: right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease),
+    inset-inline-end var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+}
+
+html[data-ci-site="chatgpt"][data-ci-dock-mode="shrink"] footer[data-ds-composer] {
+  transition: right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease),
+    inset-inline-end var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+}
+
+html[data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]):not([data-ci-site="gemini"]):not([data-ci-site="claude"]) header,
+html[data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]):not([data-ci-site="gemini"]):not([data-ci-site="claude"]) [role="banner"] {
+  margin-right: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right !important;
+}
+
+html[data-ci-dock-mode="shrink"]:not([data-ci-site="gemini"]):not([data-ci-site="claude"]) header,
+html[data-ci-dock-mode="shrink"]:not([data-ci-site="gemini"]):not([data-ci-site="claude"]) [role="banner"] {
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right !important;
+}
+
+/* Reset margin for elements inside dialogs */
+html[data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]):not([data-ci-site="gemini"]) [role="dialog"] header,
+html[data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]):not([data-ci-site="gemini"]) [role="dialog"] [role="banner"] {
+  margin-right: 0 !important;
+}
+
+html[data-ci-site="chatgpt"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) [data-testid="ds-document-layout"] header,
+html[data-ci-site="chatgpt"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) [data-testid="ds-document-layout"] [role="banner"] {
+  margin-right: 0 !important;
+  padding-right: calc(var(--ci-dock-width) + var(--ci-right-offset) + 16px) !important;
+  box-sizing: border-box !important;
+  transition: padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: padding-right !important;
+}
+
+html[data-ci-site="chatgpt"][data-ci-dock-mode="shrink"] [data-testid="ds-document-layout"] header,
+html[data-ci-site="chatgpt"][data-ci-dock-mode="shrink"] [data-testid="ds-document-layout"] [role="banner"] {
+  transition: padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: padding-right !important;
+}
+
+/* Gemini: use padding on body to effectively reduce viewport for vw-based layouts */
+html[data-ci-site="gemini"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) body {
+  padding-right: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  transition: padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: padding-right !important;
+}
+
+html[data-ci-site="gemini"][data-ci-dock-mode="shrink"] body {
+  transition: padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: padding-right !important;
+}
+
+/* Claude: use padding on body for proper centering of mx-auto content */
+html[data-ci-site="claude"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) body {
+  padding-right: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  transition: padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: padding-right !important;
+}
+
+html[data-ci-site="claude"][data-ci-dock-mode="shrink"] body {
+  padding-right: 0 !important;
+}
+
+html[data-ci-site="claude"] body {
+  transition: padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: padding-right !important;
+}
+
+html[data-ci-site="gemini"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) .ci-gemini-shift-root {
+  margin-right: 0 !important;
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right !important;
+}
+
+html[data-ci-site="gemini"][data-ci-dock-mode="shrink"] .ci-gemini-shift-root {
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right !important;
+}
+
+html[data-ci-site="gemini"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) .ci-gemini-shift-header {
+  box-sizing: border-box !important;
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease),
+    padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right, padding-right !important;
+}
+
+html[data-ci-site="gemini"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"])
+.ci-gemini-shift-header:not([data-ci-gemini-right-anchor="1"]) {
+  width: calc(100vw - var(--ci-dock-width) - var(--ci-right-offset) - var(--ci-gemini-shift-left, 0px)) !important;
+  max-width: calc(100vw - var(--ci-dock-width) - var(--ci-right-offset) - var(--ci-gemini-shift-left, 0px)) !important;
+}
+
+html[data-ci-site="gemini"][data-ci-dock-mode="shrink"] .ci-gemini-shift-header {
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease),
+    padding-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right, padding-right !important;
+}
+
+html[data-ci-site="gemini"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) .ci-gemini-shift-header[data-ci-gemini-detached="1"] {
+  right: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+  width: calc(100vw - var(--ci-dock-width) - var(--ci-right-offset) - var(--ci-gemini-shift-left, 0px)) !important;
+  max-width: calc(100vw - var(--ci-dock-width) - var(--ci-right-offset) - var(--ci-gemini-shift-left, 0px)) !important;
+  box-sizing: border-box !important;
+  transition: right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease),
+    width var(--ci-dock-shift-duration) var(--ci-dock-shift-ease),
+    max-width var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: right, width, max-width !important;
+}
+
+html[data-ci-site="gemini"][data-ci-dock-mode="shrink"] .ci-gemini-shift-header[data-ci-gemini-detached="1"] {
+  transition: right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease),
+    width var(--ci-dock-shift-duration) var(--ci-dock-shift-ease),
+    max-width var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: right, width, max-width !important;
+}
+
+/* Gemini top-bar-actions specific styling */
+html[data-ci-site="gemini"][data-ci-dock-open="1"][data-ci-dock-mode="shrink"]:not([data-ci-disabled="1"]) top-bar-actions.ci-gemini-shift-header {
+  right: calc(var(--ci-dock-width) + var(--ci-right-offset)) !important;
+  width: calc(100vw - var(--ci-dock-width) - var(--ci-right-offset) - var(--ci-gemini-shift-left, 0px)) !important;
+  max-width: calc(100vw - var(--ci-dock-width) - var(--ci-right-offset) - var(--ci-gemini-shift-left, 0px)) !important;
+  box-sizing: border-box !important;
+}
+
+html[data-ci-dock-animate="1"] main,
+html[data-ci-dock-animate="1"] [role="main"],
+html[data-ci-dock-animate="1"] header,
+html[data-ci-dock-animate="1"] [role="banner"] {
+  transition: margin-right var(--ci-dock-shift-duration) var(--ci-dock-shift-ease) !important;
+  will-change: margin-right !important;
+}
+
+/* internal UI */
+#ci-dock-title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin: 0 0 var(--ci-boundary-gap) 0 !important;
+  padding-bottom: var(--ci-boundary-gap) !important;
+  border-bottom: 1px solid var(--ci-divider) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  transition: margin-bottom 0.28s var(--ci-dock-shift-ease) !important;
+}
+
+.ci-dock-title-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+.ci-index-label {
+  margin-left: 6px !important;
+  color: var(--ci-fg) !important;
+  font-size: 15px !important;
+  font-weight: 650 !important;
+}
+
+#ci-index-count {
+  margin-right: auto !important;
+  font-size: 12px !important;
+  color: var(--ci-accent) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.ci-title-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.ci-icon-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ci-muted) !important;
+  cursor: pointer !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  transition: color 0.15s ease, background 0.15s ease !important;
+}
+
+.ci-icon-btn:hover,
+.ci-icon-btn:focus-visible {
+  background: var(--ci-icon-hover) !important;
+  color: var(--ci-fg) !important;
+}
+
+.ci-dock-row {
+  display: flex !important;
+  gap: var(--ci-toolbar-gap) !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  width: 100% !important;
+}
+
+.ci-dock-row + .ci-dock-row {
+  margin-top: var(--ci-card-gap) !important;
+}
+
+.ci-dock-switcher {
+  /* Stack section/search rows; only the active row contributes to layout height. */
+  position: relative !important;
+  display: block !important;
+  margin-bottom: var(--ci-boundary-gap) !important;
+  transition: margin-bottom 0.28s var(--ci-dock-shift-ease) !important;
+}
+
+.ci-dock-switcher > .ci-dock-row {
+  width: 100% !important;
+}
+
+.ci-dock-switcher .ci-dock-row + .ci-dock-row {
+  margin-top: 0 !important;
+}
+
+.ci-dock-row.ci-dock-search-row {
+  flex-wrap: nowrap !important;
+  --ci-search-pad-left: var(--ci-toolbar-pad);
+  --ci-search-pad-right: calc(var(--ci-toolbar-pad) - 2px);
+  --ci-search-pad-top: var(--ci-toolbar-pad);
+  --ci-search-pad-bottom: calc(var(--ci-toolbar-pad) + 2px);
+  padding: var(--ci-search-pad-top) var(--ci-search-pad-right) var(--ci-search-pad-bottom) var(--ci-search-pad-left) !important;
+  border-radius: var(--ci-pill) !important;
+  border: none !important;
+  background: var(--ci-card) !important;
+  overflow: hidden !important;
+  --ci-search-clip: 0px;
+  clip-path: inset(0 0 var(--ci-search-clip) 0 round var(--ci-pill)) !important;
+  opacity: 1 !important;
+  transform: scaleY(1) !important;
+  transform-origin: top center !important;
+  box-shadow: var(--ci-inner-shadow) !important;
+  transition: opacity 0.22s ease,
+    padding 0.28s var(--ci-dock-shift-ease),
+    transform 0.28s var(--ci-dock-shift-ease),
+    clip-path 0.28s var(--ci-dock-shift-ease),
+    border-color 0.15s ease,
+    box-shadow 0.15s ease !important;
+}
+
+.ci-search-toggle {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin-left: 2px !important;
+  margin-right: 6px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ci-muted) !important;
+  cursor: pointer !important;
+  border-radius: 999px !important;
+  flex: 0 0 auto !important;
+}
+
+
+
+#ci-dock-q {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 6px 8px 6px 26px !important;
+  border-radius: var(--ci-pill) !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ci-fg) !important;
+  outline: none !important;
+  background-repeat: no-repeat !important;
+  background-position: 8px center !important;
+  background-size: 12px 12px !important;
+  background-image: none !important;
+  transition: color 0.15s ease !important;
+}
+
+#ci-dock-q:focus,
+#ci-dock-q:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+
+.ci-search-empty {
+  background-image: var(--ci-search-placeholder-icon) !important;
+}
+
+.ci-dock-row.ci-dock-search-row:focus-within {
+  box-shadow: var(--ci-inner-shadow) !important;
+}
+
+.ci-search-nav {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 4px 6px !important;
+  border-radius: var(--ci-radius) !important;
+  border: 1px solid var(--ci-border) !important;
+  background: var(--ci-card) !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+.ci-dock-row.ci-dock-search-row .ci-search-nav {
+  display: none !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.ci-dock-row.ci-dock-search-row:focus-within .ci-search-nav,
+#ci-dock[data-ci-search-expanded="1"] .ci-dock-row.ci-dock-search-row .ci-search-nav {
+  display: inline-flex !important;
+}
+
+#ci-dock[data-ci-search-expanded="0"] .ci-dock-row.ci-dock-search-row {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  opacity: 0 !important;
+  transform: scaleY(0.84) !important;
+  --ci-search-clip: 6px;
+  --ci-search-pad-bottom: calc(var(--ci-toolbar-pad) - 2px);
+  pointer-events: none !important;
+}
+
+#ci-dock[data-ci-search-expanded="1"] .ci-dock-row.ci-dock-search-row {
+  position: relative !important;
+  opacity: 1 !important;
+  transform: scaleY(1) !important;
+  --ci-search-clip: 0px;
+  --ci-search-pad-bottom: calc(var(--ci-toolbar-pad) + 2px);
+  pointer-events: auto !important;
+}
+
+#ci-dock[data-ci-search-expanded="1"] .ci-dock-toolbar--section {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#ci-dock[data-ci-search-expanded="0"] .ci-dock-toolbar--section {
+  position: relative !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+#ci-dock[data-ci-search-expanded="1"] .ci-search-toggle {
+  display: none !important;
+}
+
+.ci-search-btn {
+  padding: 6px 8px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  border-radius: var(--ci-radius) !important;
+}
+
+.ci-search-nav .ci-search-btn {
+  border-radius: var(--ci-inner-radius) !important;
+}
+
+.ci-search-count {
+  font-size: 11px !important;
+  color: var(--ci-muted) !important;
+  min-width: 56px !important;
+  text-align: right !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding-left: 6px !important;
+  padding-right: 4px !important;
+}
+
+.ci-dock-btn {
+  padding: 7px 10px !important;
+  border-radius: var(--ci-radius) !important;
+  border: 1px solid var(--ci-border) !important;
+  background: var(--ci-btn-bg) !important;
+  color: var(--ci-fg) !important;
+  cursor: pointer !important;
+  user-select: none !important;
+  transition: background 0.12s ease !important;
+  box-shadow: none !important;
+}
+
+.ci-dock-btn:hover {
+  background: var(--ci-btn-hover) !important;
+}
+
+.ci-dock-btn:active {
+  background: var(--ci-btn-hover) !important;
+}
+
+.ci-dock-btn:disabled {
+  opacity: 0.5 !important;
+  cursor: default !important;
+}
+
+.ci-dock-toolbar {
+  padding: var(--ci-toolbar-pad) !important;
+  border-radius: var(--ci-radius) !important;
+  border: 1px solid var(--ci-border) !important;
+  background: var(--ci-card) !important;
+}
+
+.ci-dock-toolbar--section {
+  gap: 0 !important;
+  padding: 0 !important;
+  border-radius: var(--ci-radius) !important;
+  overflow: hidden !important;
+  background: var(--ci-group-bg) !important;
+  opacity: 1 !important;
+  transform: scaleY(1) !important;
+  transform-origin: center !important;
+  box-shadow: none !important;
+  border: var(--ci-card-border) solid transparent !important;
+  transition: opacity 0.22s ease,
+    transform 0.28s var(--ci-dock-shift-ease) !important;
+  position: relative !important;
+}
+
+
+
+
+.ci-dock-toolbar .ci-dock-btn {
+  flex: 1 1 0 !important;
+  justify-content: center !important;
+  border-radius: var(--ci-inner-radius) !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.ci-dock-toolbar--section .ci-dock-btn {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 6px 10px !important;
+}
+
+
+.ci-section-btn,
+.ci-section-search,
+.ci-collapse-toggle {
+  color: var(--ci-muted) !important;
+}
+
+.ci-section-btn:hover,
+.ci-section-btn:focus-visible,
+.ci-section-search:hover,
+.ci-section-search:focus-visible,
+.ci-collapse-toggle:hover,
+.ci-collapse-toggle:focus-visible {
+  color: var(--ci-fg) !important;
+}
+
+.ci-section-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.ci-section-search {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+
+
+
+
+
+
+
+
+
+.ci-dock-opt {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 12px !important;
+  color: var(--ci-muted) !important;
+}
+
+#ci-dock-meta {
+  white-space: pre-line !important;
+  font-size: 12px !important;
+  color: var(--ci-muted) !important;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid var(--ci-border) !important;
+  min-height: 44px !important;
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+  transition: opacity 0.25s ease, transform 0.25s ease !important;
+}
+
+#ci-dock-meta.ci-meta-collapsing {
+  opacity: 0 !important;
+  transform: translateY(6px) !important;
+}
+
+#ci-dock-meta.ci-meta-hidden {
+  display: none !important;
+}
+
+#ci-dock-list {
+  margin-top: 0 !important;
+  margin-bottom: 6px !important;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
+  margin-right: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  flex: 1 !important;
+  box-sizing: border-box !important;
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+}
+
+#ci-dock-list::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+}
+
+#ci-dock-scrollbar {
+  position: absolute !important;
+  right: 4px;
+  top: 0;
+  height: 0;
+  width: var(--ci-scrollbar-size) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.12s ease !important;
+  z-index: 3 !important;
+}
+
+#ci-dock-body:hover #ci-dock-scrollbar,
+#ci-dock-body:focus-within #ci-dock-scrollbar {
+  opacity: 0.7 !important;
+}
+
+#ci-dock-scrollbar-thumb {
+  position: absolute !important;
+  right: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 24px;
+  background: var(--ci-scrollbar-thumb) !important;
+  border-radius: 999px !important;
+  transition: background 0.12s ease !important;
+}
+
+#ci-dock-body:hover #ci-dock-scrollbar-thumb,
+#ci-dock-body:focus-within #ci-dock-scrollbar-thumb {
+  background: var(--ci-scrollbar-thumb-hover) !important;
+}
+
+/* ---------- Toasts & tooltips ---------- */
+#ci-toast {
+  position: fixed !important;
+  right: calc(var(--ci-right-offset) + 16px) !important;
+  bottom: 20px !important;
+  max-width: min(360px, 80vw) !important;
+  min-width: 180px !important;
+  --ci-toast-arrow: 6px;
+  --ci-toast-fill: var(--ci-bg);
+  --ci-toast-border: var(--ci-divider);
+  --ci-toast-arrow-size: calc(var(--ci-toast-arrow) * 2);
+  padding: 8px 10px !important;
+  font-size: 12px !important;
+  color: var(--ci-fg) !important;
+  background: var(--ci-toast-fill) !important;
+  border: 1px solid var(--ci-toast-border) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  opacity: 0 !important;
+  transform: translateY(6px) !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+  pointer-events: none !important;
+  z-index: 2147483647 !important;
+  line-height: 1.4 !important;
+  word-break: break-word !important;
+}
+
+#ci-toast::before,
+#ci-toast::after {
+  content: '' !important;
+  position: absolute !important;
+  left: var(--ci-toast-arrow-x, 50%) !important;
+  top: 100% !important;
+  width: 0 !important;
+  height: 0 !important;
+  transform: translateX(-50%) !important;
+  border-left: var(--ci-toast-arrow) solid transparent !important;
+  border-right: var(--ci-toast-arrow) solid transparent !important;
+}
+
+#ci-toast::before {
+  border-top: calc(var(--ci-toast-arrow) + 1px) solid var(--ci-toast-border) !important;
+  top: calc(100% - 1px) !important;
+  z-index: 0 !important;
+}
+
+#ci-toast::after {
+  border-top: var(--ci-toast-arrow) solid var(--ci-toast-fill) !important;
+  z-index: 1 !important;
+}
+
+#ci-toast[data-anchor="1"] {
+  right: auto !important;
+  bottom: auto !important;
+  color: #ffffff !important;
+  --ci-toast-fill: rgba(0, 0, 0, 0.85);
+  --ci-toast-border: var(--ci-divider);
+  background: var(--ci-toast-fill) !important;
+  border-color: var(--ci-toast-border) !important;
+  transform: translateY(6px) !important;
+}
+
+#ci-toast[data-anchor="1"]::before,
+#ci-toast[data-anchor="1"]::after {
+  left: var(--ci-toast-arrow-x, 50%) !important;
+  transform: translateX(-50%) !important;
+  border-left: var(--ci-toast-arrow) solid transparent !important;
+  border-right: var(--ci-toast-arrow) solid transparent !important;
+  border-top: 0 solid transparent !important;
+  border-bottom: 0 solid transparent !important;
+}
+
+#ci-toast[data-anchor="1"][data-position="below"] {
+  transform: translateY(-6px) !important;
+}
+
+#ci-toast[data-anchor="1"][data-position="below"]::before,
+#ci-toast[data-anchor="1"][data-position="below"]::after {
+  top: auto !important;
+  bottom: 100% !important;
+  transform: translateX(-50%) !important;
+}
+
+#ci-toast[data-anchor="1"][data-position="below"]::before {
+  border-bottom: calc(var(--ci-toast-arrow) + 1px) solid var(--ci-toast-border) !important;
+  bottom: calc(100% - 1px) !important;
+}
+
+#ci-toast[data-anchor="1"][data-position="below"]::after {
+  border-bottom: var(--ci-toast-arrow) solid var(--ci-toast-fill) !important;
+}
+
+#ci-toast[data-anchor="1"][data-position="above"]::before,
+#ci-toast[data-anchor="1"][data-position="above"]::after {
+  top: 100% !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+}
+
+#ci-toast[data-anchor="1"][data-position="above"]::before {
+  border-top: calc(var(--ci-toast-arrow) + 1px) solid var(--ci-toast-border) !important;
+  top: calc(100% - 1px) !important;
+}
+
+#ci-toast[data-anchor="1"][data-position="above"]::after {
+  border-top: var(--ci-toast-arrow) solid var(--ci-toast-fill) !important;
+}
+
+#ci-toast[data-show="1"] {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+#ci-toast[data-anchor="1"][data-show="1"] {
+  transform: translateY(0) !important;
+}
+
+#ci-toast[data-anchor="1"][data-position="below"][data-show="1"] {
+  transform: translateY(0) !important;
+}
+
+#ci-toast[data-kind="success"] {
+  --ci-toast-border: var(--ci-divider);
+  border-color: var(--ci-toast-border) !important;
+}
+
+#ci-toast[data-kind="error"] {
+  --ci-toast-border: var(--ci-divider);
+  border-color: var(--ci-toast-border) !important;
+}
+
+#ci-toast[data-kind="warn"] {
+  --ci-toast-border: var(--ci-divider);
+  border-color: var(--ci-toast-border) !important;
+}
+
+/* group rows: a flat table of contents (no per-card boxes) */
+.ci-group {
+  border: none !important;
+  border-radius: 10px !important;
+  overflow: visible !important;
+  margin-bottom: 2px !important;
+  background: transparent !important;
+  width: 100% !important;
+  transition: background 0.2s ease !important;
+  position: relative !important;
+}
+
+.ci-group::after {
+  display: none !important;
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 2px !important;
+  border-radius: 0 0 var(--ci-radius) var(--ci-radius) !important;
+  background: linear-gradient(90deg, transparent, var(--ci-tab-glow), transparent) !important;
+  background-size: var(--ci-glow-size) 100% !important;
+  background-position: calc(var(--ci-glow-x, 50%) - (var(--ci-glow-size) / 2)) 50% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 8px var(--ci-tab-glow-soft) !important;
+  clip-path: inset(0 round var(--ci-radius)) !important;
+  opacity: 0 !important;
+  transition: opacity 0.15s ease !important;
+  pointer-events: none !important;
+}
+
+.ci-group:hover {
+  background: transparent !important;
+}
+
+.ci-group:hover::after {
+  opacity: 0.7 !important;
+}
+
+@keyframes ciGroupFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html[data-ci-animate-cards="1"] .ci-group.ci-group-enter {
+  animation: ciGroupFadeIn 0.18s ease-out both !important;
+  animation-delay: var(--ci-enter-delay, 0ms) !important;
+  will-change: opacity, transform !important;
+}
+
+.ci-group-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  padding: 10px 6px 10px 4px !important;
+  cursor: pointer !important;
+  background: transparent !important;
+  border-radius: 10px !important;
+  position: relative !important;
+  transition: background 0.15s ease !important;
+}
+
+.ci-group-header:hover {
+  background: var(--ci-row-hover) !important;
+}
+
+.ci-group.ci-group-current > .ci-group-header {
+  background: var(--ci-accent-soft) !important;
+}
+
+.ci-group-header::before {
+  display: none !important;
+}
+
+.ci-group-title {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  font-size: 13px !important;
+  line-height: 19px !important;
+  color: var(--ci-fg) !important;
+  flex: 1 !important;
+}
+
+.ci-group-num {
+  flex: 0 0 22px !important;
+  text-align: center !important;
+  border-radius: 6px !important;
+  background: var(--ci-row-hover) !important;
+  font-size: 12px !important;
+  line-height: 20px !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--ci-muted) !important;
+  opacity: 0.8 !important;
+}
+
+.ci-group-text {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  word-break: break-word !important;
+}
+
+.ci-group.ci-open .ci-group-text {
+  font-weight: 600 !important;
+}
+
+.ci-group.ci-group-current .ci-group-num {
+  background: var(--ci-accent) !important;
+  color: var(--ci-bg) !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+
+.ci-group-header:hover .ci-group-title {
+  color: var(--ci-fg) !important;
+}
+
+.ci-group-header:hover::before {
+  background: linear-gradient(180deg, transparent, var(--ci-divider), transparent) !important;
+  opacity: 0.55 !important;
+}
+
+.ci-group-meta {
+  font-size: 10px !important;
+  color: var(--ci-muted) !important;
+  white-space: nowrap !important;
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 2px 6px !important;
+  border: 1px solid var(--ci-divider) !important;
+  border-radius: 999px !important;
+  background: var(--ci-card2) !important;
+  line-height: 1.2 !important;
+  margin-top: 2px !important;
+}
+
+.ci-group-meta:empty {
+  display: none !important;
+}
+
+.ci-group-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+  /* Same height as one title line so single-line rows stay compact. */
+  height: 19px !important;
+  margin-top: 0 !important;
+}
+
+.ci-group-save {
+  position: relative !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ci-muted) !important;
+  opacity: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease !important;
+}
+
+/* -- Tooltips (save + branch badge) -- */
+.ci-group-save::after,
+.ci-group-save::before {
+  opacity: 0 !important;
+  transform: translate(-50%, -4px) !important;
+  pointer-events: none !important;
+  transition: opacity 0.15s ease, transform 0.15s ease !important;
+}
+
+.ci-group-save[data-toast-mode="js"]::after,
+.ci-group-save[data-toast-mode="js"]::before {
+  display: none !important;
+}
+
+.ci-group-save::after {
+  content: attr(data-toast) !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: calc(100% + 8px) !important;
+  background: var(--ci-tooltip-fill) !important;
+  border: 1px solid var(--ci-tooltip-border) !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  padding: 6px 8px !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
+  z-index: 3 !important;
+}
+
+.ci-group-save::before {
+  content: '' !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: calc(100% + 4px) !important;
+  width: 10px !important;
+  height: 10px !important;
+  background: var(--ci-tooltip-fill) !important;
+  transform: translate(-50%, -4px) rotate(45deg) !important;
+  box-shadow: 0 0 0 1px var(--ci-tooltip-border) !important;
+  z-index: 2 !important;
+}
+
+.ci-group-save[data-toast-show="1"]::after,
+.ci-group-save[data-toast-show="1"]::before {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) !important;
+}
+
+.ci-group-save[data-toast-show="1"]::before {
+  transform: translate(-50%, 0) rotate(45deg) !important;
+}
+
+.ci-group-save[data-toast]:hover::after,
+.ci-group-save[data-toast]:hover::before,
+.ci-group-save[data-toast]:focus-visible::after,
+.ci-group-save[data-toast]:focus-visible::before {
+  opacity: 1 !important;
+  transform: translate(-50%, 0) !important;
+}
+
+.ci-group-save[data-toast]:hover::before,
+.ci-group-save[data-toast]:focus-visible::before {
+  transform: translate(-50%, 0) rotate(45deg) !important;
+}
+
+.ci-group-save:hover,
+.ci-group-save:focus-visible {
+  color: var(--ci-fg) !important;
+  background: var(--ci-icon-hover) !important;
+}
+
+.ci-group-save.ci-toast-anchor {
+  box-shadow: 0 0 0 1px rgba(88, 168, 255, 0.45), 0 0 8px rgba(88, 168, 255, 0.35) !important;
+  border-color: rgba(88, 168, 255, 0.5) !important;
+}
+
+.ci-group-header:hover .ci-group-save,
+.ci-group-save:focus-visible,
+.ci-group-save.ci-toast-anchor,
+.ci-group-save[data-toast-show="1"] {
+  opacity: 1 !important;
+}
+
+.ci-group-save:hover {
+  background: var(--ci-icon-hover) !important;
+  color: var(--ci-fg) !important;
+}
+
+
+.ci-branch-badge {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  text-align: left !important;
+}
+
+.ci-branch-badge::after {
+  content: attr(data-tooltip) !important;
+  position: absolute !important;
+  right: 0 !important;
+  top: calc(100% + 6px) !important;
+  background: var(--ci-tooltip-fill) !important;
+  border: 1px solid var(--ci-tooltip-border) !important;
+  color: #ffffff !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  padding: 6px 8px !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
+  opacity: 0 !important;
+  transform: translateY(4px) !important;
+  pointer-events: none !important;
+  transition: opacity 0s ease, transform 0s ease !important;
+  z-index: 3 !important;
+}
+
+.ci-branch-badge::before {
+  content: '' !important;
+  position: absolute !important;
+  right: 10px !important;
+  top: calc(100% + 3px) !important;
+  width: 10px !important;
+  height: 10px !important;
+  background: var(--ci-tooltip-fill) !important;
+  transform: translateY(4px) rotate(45deg) !important;
+  box-shadow: 0 0 0 1px var(--ci-tooltip-border) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0s ease, transform 0s ease !important;
+  z-index: 2 !important;
+}
+
+.ci-branch-badge:hover::after,
+.ci-branch-badge:hover::before {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+.ci-group-meta:hover .ci-branch-badge::after,
+.ci-group-meta:hover .ci-branch-badge::before {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+.ci-branch-badge:hover::before,
+.ci-group-meta:hover .ci-branch-badge::before {
+  transform: translateY(0) rotate(45deg) !important;
+}
+
+.ci-group-body {
+  display: none !important;
+  padding: 2px 8px 8px 34px !important;
+  border-top: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.ci-group.ci-open .ci-group-body {
+  display: block !important;
+}
+
+html[data-ci-animate-expand="1"] .ci-group-body {
+  display: grid !important;
+  grid-template-rows: 0fr !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-top-color: transparent !important;
+  transition: grid-template-rows 0.26s ease, opacity 0.2s ease, padding 0.26s ease, border-color 0.26s ease !important;
+}
+
+html[data-ci-animate-expand="1"] .ci-group.ci-open .ci-group-body {
+  grid-template-rows: 1fr !important;
+  opacity: 1 !important;
+  padding-top: 2px !important;
+  padding-bottom: 8px !important;
+}
+
+.ci-group-body-inner {
+  overflow: hidden !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+.ci-group.ci-group-search-current {
+  background: var(--ci-highlight) !important;
+  box-shadow: inset 0 0 0 1px var(--ci-highlight-border) !important;
+}
+
+.ci-sub {
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 6px 0 2px !important;
+  margin-top: 0 !important;
+  cursor: pointer !important;
+  position: relative !important;
+  background: transparent !important;
+}
+
+.ci-sub + .ci-sub {
+  border-top: 1px solid var(--ci-divider) !important;
+  padding-top: 8px !important;
+}
+
+.ci-sub::before {
+  display: none !important;
+  content: '' !important;
+  position: absolute !important;
+  left: 6px !important;
+  top: 12px !important;
+  width: 3px !important;
+  height: 3px !important;
+  border-radius: 999px !important;
+  background: var(--ci-muted) !important;
+  opacity: 0.5 !important;
+}
+
+.ci-group-summary {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  transition: color 0.15s ease !important;
+}
+
+.ci-group-summary-text {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  color: var(--ci-muted) !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  transition: color 0.15s ease !important;
+}
+
+.ci-group-summary:hover > .ci-group-summary-text {
+  color: var(--ci-fg) !important;
+}
+
+.ci-group-summary:hover {
+  background: transparent !important;
+}
+
+.ci-group-summary + .ci-sub {
+  border-top: 1px solid var(--ci-divider) !important;
+  padding-top: 8px !important;
+}
+
+.ci-sub-role {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  color: var(--ci-muted) !important;
+  margin-bottom: 2px !important;
+}
+
+.ci-sub-text {
+  font-size: 12px !important;
+  color: var(--ci-muted) !important;
+  line-height: 1.5 !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+}
+
+.ci-sub:hover .ci-sub-text {
+  color: var(--ci-fg) !important;
+}
+
+/* Headings: a tree line with an accent marker on hover */
+.ci-heading-list {
+  margin-top: 6px !important;
+  border: none !important;
+  border-left: 1px solid var(--ci-divider) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.ci-heading-item {
+  display: block !important;
+  width: 100% !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: 0 !important;
+  font: inherit !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  color: var(--ci-muted) !important;
+  padding: 5px 4px 5px 10px !important;
+  margin-left: -1px !important;
+  border-left: 2px solid transparent !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  cursor: pointer !important;
+  transition: color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.ci-heading-item:hover,
+.ci-heading-item:focus-visible {
+  background: var(--ci-row-hover) !important;
+  color: var(--ci-fg) !important;
+  border-left-color: var(--ci-accent) !important;
+}
+
+.ci-muted {
+  font-size: 12px !important;
+  color: var(--ci-muted) !important;
+}
+
+/* Flash highlight */
+.ci-flash {
+  background: var(--ci-highlight) !important;
+  box-shadow: 0 0 0 2px var(--ci-highlight-border) !important;
+  border-radius: 8px !important;
+}
+
+/* Section highlight (heading scope) */
+
+/* Search highlight */
+.ci-search-hit {
+  background: rgba(255, 235, 59, 0.28) !important;
+  border-radius: 4px !important;
+  padding: 0 1px !important;
+}
+
+.ci-search-current {
+  background: rgba(255, 235, 59, 0.6) !important;
+  box-shadow: 0 0 0 2px rgba(255, 235, 59, 0.5) !important;
+}
+
+::highlight(ci-search-hit) {
+  background-color: rgba(255, 235, 59, 0.28);
+}
+
+::highlight(ci-search-current) {
+  background-color: rgba(255, 235, 59, 0.6);
+}
+
+/* =========================================================
+   Material 3 components (icon buttons, toolbar, search bar)
+   Icons are Material Symbols Rounded; colour roles live in the theme blocks.
+   ========================================================= */
+#ci-dock {
+  --ci-m3-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ci-m3-ease-emph: cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.ci-ms {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  pointer-events: none !important;
+  flex: 0 0 auto !important;
+}
+
+/* Header: a top app bar without a divider */
+#ci-dock-title {
+  border-bottom: none !important;
+  padding-bottom: 2px !important;
+  margin-bottom: 6px !important;
+}
+
+/* Standard icon button. M3 state layers: on-colour at 8% (hover) / 12% (focus, pressed). */
+.ci-icon-btn {
+  position: relative !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  color: var(--ci-m3-on-surface-variant) !important;
+  background: transparent !important;
+  transition: color 0.2s var(--ci-m3-ease), background-color 0.2s var(--ci-m3-ease) !important;
+}
+
+.ci-icon-btn:hover,
+.ci-dock-toolbar--section .ci-dock-btn:hover:not(:disabled),
+.ci-group-save:hover {
+  color: var(--ci-m3-on-surface) !important;
+  background: color-mix(in srgb, currentColor 8%, transparent) !important;
+}
+
+.ci-icon-btn:focus-visible,
+.ci-icon-btn:active,
+.ci-dock-toolbar--section .ci-dock-btn:focus-visible,
+.ci-dock-toolbar--section .ci-dock-btn:active:not(:disabled),
+.ci-group-save:focus-visible,
+.ci-group-save:active {
+  color: var(--ci-m3-on-surface) !important;
+  background: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+.ci-icon-btn:focus-visible,
+.ci-dock-toolbar--section .ci-dock-btn:focus-visible,
+.ci-search-toggle:focus-visible,
+.ci-group-save:focus-visible {
+  outline: 2px solid var(--ci-m3-primary) !important;
+  outline-offset: 1px !important;
+}
+
+/* Pin: icon toggle button (outlined -> filled tonal when selected) */
+#ci-dock-pin-toggle .ci-ms-on,
+#ci-dock.ci-pinned #ci-dock-pin-toggle .ci-ms-off {
+  display: none !important;
+}
+
+#ci-dock.ci-pinned #ci-dock-pin-toggle .ci-ms-on {
+  display: block !important;
+}
+
+#ci-dock.ci-pinned #ci-dock-pin-toggle {
+  background: var(--ci-m3-secondary-container) !important;
+  color: var(--ci-m3-on-secondary-container) !important;
+}
+
+#ci-dock.ci-pinned #ci-dock-pin-toggle:hover {
+  background: color-mix(in srgb, var(--ci-m3-on-secondary-container) 8%, var(--ci-m3-secondary-container)) !important;
+}
+
+/* Expand/collapse all: unfold_more <-> unfold_less cross-fade */
+#ci-dock-toggleCollapse .ci-ms {
+  position: absolute !important;
+  top: 6px !important;
+  left: 6px !important;
+  transition: opacity 0.2s var(--ci-m3-ease), transform 0.3s var(--ci-m3-ease-emph) !important;
+}
+
+#ci-dock-toggleCollapse .ci-ms-collapse,
+#ci-dock-toggleCollapse[data-ci-collapse-mode="collapse"] .ci-ms-expand {
+  opacity: 0 !important;
+  transform: rotate(-90deg) scale(0.6) !important;
+}
+
+#ci-dock-toggleCollapse .ci-ms-expand,
+#ci-dock-toggleCollapse[data-ci-collapse-mode="collapse"] .ci-ms-collapse {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Refresh: one turn on click */
+@keyframes ciSpin {
+  to { transform: rotate(360deg); }
+}
+
+#ci-dock-title-refresh.ci-spinning .ci-ms {
+  animation: ciSpin 0.6s var(--ci-m3-ease) !important;
+}
+
+/* Section navigation: a tonal toolbar of icon buttons */
+.ci-dock-toolbar--section {
+  height: 36px !important;
+  padding: 2px !important;
+  gap: 2px !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: var(--ci-m3-surface-container) !important;
+}
+
+.ci-dock-toolbar--section .ci-dock-btn,
+.ci-dock-toolbar .ci-dock-btn {
+  position: relative !important;
+  height: 32px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--ci-m3-on-surface-variant) !important;
+}
+
+.ci-dock-toolbar--section .ci-dock-btn:disabled {
+  opacity: 0.38 !important;
+}
+
+/* Search: an M3 search bar */
+.ci-dock-row.ci-dock-search-row {
+  height: 36px !important;
+  --ci-search-pad-top: 0px;
+  --ci-search-pad-bottom: 0px;
+  --ci-search-pad-left: 6px;
+  --ci-search-pad-right: 2px;
+  background: var(--ci-m3-surface-container-high) !important;
+  box-shadow: none !important;
+}
+
+#ci-dock[data-ci-search-expanded="1"] .ci-dock-row.ci-dock-search-row,
+#ci-dock[data-ci-search-expanded="0"] .ci-dock-row.ci-dock-search-row {
+  --ci-search-pad-top: 0px;
+  --ci-search-pad-bottom: 0px;
+}
+
+.ci-dock-row.ci-dock-search-row:focus-within {
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--ci-m3-on-surface) 11%, transparent) !important;
+}
+
+/* Leading search icon stays visible while the bar is open (M3 search bar). */
+#ci-dock[data-ci-search-expanded="1"] .ci-search-toggle,
+.ci-search-toggle {
+  display: inline-flex !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 2px 0 0 !important;
+  color: var(--ci-m3-on-surface-variant) !important;
+}
+
+#ci-dock-q,
+#ci-dock-q.ci-search-empty {
+  font-size: 13px !important;
+  padding: 6px 4px !important;
+  background-image: none !important;
+  color: var(--ci-m3-on-surface) !important;
+  caret-color: var(--ci-m3-primary) !important;
+}
+
+/* Native clear button, redrawn as the Material "close" icon */
+#ci-dock-q::-webkit-search-cancel-button {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 2px 0 4px !important;
+  background: var(--ci-m3-on-surface-variant) !important;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z'/></svg>") center / 16px 16px no-repeat !important;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z'/></svg>") center / 16px 16px no-repeat !important;
+  cursor: pointer !important;
+}
+
+.ci-search-nav {
+  gap: 0 !important;
+}
+
+.ci-search-nav .ci-search-btn,
+.ci-search-btn {
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 999px !important;
+}
+
+.ci-search-nav .ci-search-btn:hover {
+  color: var(--ci-m3-on-surface) !important;
+  background: color-mix(in srgb, currentColor 8%, transparent) !important;
+}
+
+.ci-search-nav .ci-search-btn:focus-visible,
+.ci-search-nav .ci-search-btn:active {
+  color: var(--ci-m3-on-surface) !important;
+  background: color-mix(in srgb, currentColor 12%, transparent) !important;
+}
+
+.ci-search-count {
+  min-width: 0 !important;
+  margin-right: 4px !important;
+  font-size: 11px !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--ci-m3-on-surface-variant) !important;
+}
+
+/* Notion save: compact icon button */
+.ci-group-save {
+  width: 28px !important;
+  height: 28px !important;
+  color: var(--ci-m3-on-surface-variant) !important;
+}
+
+.ci-group-save .ci-ms {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Pins keep the original 45° tilt (needle toward the bottom-left). */
+#ci-dock-pin-toggle .ci-ms {
+  transform: rotate(45deg) !important;
+}
+
+/* Handle pin uses the same filled Material pin */
+#ci-pin-icon {
+  --ci-pin-size: 14px;
+  transform: translateX(-50%) rotate(45deg) !important;
+}
+
+/* ---------- Index tab (handle): M3 tonal tab ---------- */
+#ci-dock-handle {
+  border-top-left-radius: 24px !important;
+  border-bottom-left-radius: 24px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 2px 6px 2px rgba(0, 0, 0, 0.10) !important;
+}
+
+/* The glow line becomes an M3 state layer */
+#ci-dock-handle::after {
+  inset: 0 !important;
+  width: auto !important;
+  border-radius: inherit !important;
+  background: currentColor !important;
+  box-shadow: none !important;
+  opacity: 0 !important;
+}
+
+#ci-dock-handle:hover::after { opacity: 0.08 !important; }
+#ci-dock-handle:active::after { opacity: 0.12 !important; }
+
+#ci-dock-handle:hover {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22), 0 4px 10px 3px rgba(0, 0, 0, 0.12) !important;
+}
+
+#ci-dock-handle .ci-handle-label {
+  font-family: "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.12em !important;
+}
+
+/* Pinned: same tonal container as the pin toggle in the header */
+#ci-dock.ci-pinned #ci-dock-handle {
+  background: var(--ci-m3-secondary-container) !important;
+  color: var(--ci-m3-on-secondary-container) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 2px 6px 2px rgba(0, 0, 0, 0.10) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ci-dock-title-refresh.ci-spinning .ci-ms {
+    animation: none !important;
+  }
+  #ci-dock-toggleCollapse .ci-ms {
+    transition: opacity 0.1s linear !important;
+  }
+}

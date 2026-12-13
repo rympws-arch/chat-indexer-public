@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title></title>
+  <style>
+    /* Material 3 (tonal palette from seed #315E87). Icons: Material Symbols Rounded, Apache-2.0. */
+    :root {
+      color-scheme: light;
+      --md-primary: #2f5f8a;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #cfe4ff;
+      --md-on-primary-container: #0f4a75;
+      --md-secondary-container: #d6e4f7;
+      --md-on-secondary-container: #0f1d2a;
+      --md-surface: #f8f9ff;
+      --md-surface-container-low: #f2f3fa;
+      --md-surface-container: #ecedf4;
+      --md-surface-container-highest: #e1e2e9;
+      --md-on-surface: #191c20;
+      --md-on-surface-variant: #43474e;
+      --md-outline: #73777f;
+      --md-outline-variant: #c3c7cf;
+      --md-error: #ba1a1a;
+      --md-success: #2e6b30;
+      --md-ease: cubic-bezier(0.2, 0, 0, 1);
+      --i-add: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z'/></svg>");
+      --i-edit: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M200-200h57l391-391-57-57-391 391v57Zm-40 80q-17 0-28.5-11.5T120-160v-97q0-16 6-30.5t17-25.5l505-504q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L313-143q-11 11-25.5 17t-30.5 6h-97Zm600-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z'/></svg>");
+      --i-delete: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M280-120q-33 0-56.5-23.5T200-200v-520q-17 0-28.5-11.5T160-760q0-17 11.5-28.5T200-800h160q0-17 11.5-28.5T400-840h160q17 0 28.5 11.5T600-800h160q17 0 28.5 11.5T800-760q0 17-11.5 28.5T760-720v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM428.5-291.5Q440-303 440-320v-280q0-17-11.5-28.5T400-640q-17 0-28.5 11.5T360-600v280q0 17 11.5 28.5T400-280q17 0 28.5-11.5Zm160 0Q600-303 600-320v-280q0-17-11.5-28.5T560-640q-17 0-28.5 11.5T520-600v280q0 17 11.5 28.5T560-280q17 0 28.5-11.5ZM280-720v520-520Z'/></svg>");
+      --i-open-in-new: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h240q17 0 28.5 11.5T480-800q0 17-11.5 28.5T440-760H200v560h560v-240q0-17 11.5-28.5T800-480q17 0 28.5 11.5T840-440v240q0 33-23.5 56.5T760-120H200Zm560-584L416-360q-11 11-28 11t-28-11q-11-11-11-28t11-28l344-344H600q-17 0-28.5-11.5T560-800q0-17 11.5-28.5T600-840h200q17 0 28.5 11.5T840-800v200q0 17-11.5 28.5T800-560q-17 0-28.5-11.5T760-600v-104Z'/></svg>");
+      --i-info: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M508.5-291.5Q520-303 520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280q17 0 28.5-11.5Zm0-320Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z'/></svg>");
+      --i-check: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='m382-354 339-339q12-12 28-12t28 12q12 12 12 28.5T777-636L410-268q-12 12-28 12t-28-12L182-440q-12-12-11.5-28.5T183-497q12-12 28.5-12t28.5 12l142 143Z'/></svg>");
+      --i-favorite: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M451.5-152q-14.5-5-25.5-16l-69-63q-106-97-191.5-192.5T80-634q0-94 63-157t157-63q53 0 100 22.5t80 61.5q33-39 80-61.5T660-854q94 0 157 63t63 157q0 115-85 211T602-230l-68 62q-11 11-25.5 16t-28.5 5q-14 0-28.5-5ZM442-690q-29-41-62-62.5T300-774q-60 0-100 40t-40 100q0 52 37 110.5T285.5-410q51.5 55 106 103t88.5 79q34-31 88.5-79t106-103Q726-465 763-523.5T800-634q0-60-40-100t-100-40q-47 0-80 21.5T518-690q-7 10-17 15t-21 5q-11 0-21-5t-17-15Zm38 189Z'/></svg>");
+      --i-restart-alt: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M393-132q-103-29-168-113.5T160-440q0-57 19-108.5t54-94.5q11-12 27-12.5t29 12.5q11 11 11.5 27T290-586q-24 31-37 68t-13 78q0 81 47.5 144.5T410-209q13 4 21.5 15t8.5 24q0 20-14 31.5t-33 6.5Zm174 0q-19 5-33-7t-14-32q0-12 8.5-23t21.5-15q75-24 122.5-87T720-440q0-100-70-170t-170-70h-3l16 16q11 11 11 28t-11 28q-11 11-28 11t-28-11l-84-84q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l84-84q11-11 28-11t28 11q11 11 11 28t-11 28l-16 16h3q134 0 227 93t93 227q0 109-65 194T567-132Z'/></svg>");
+      --i-check-circle: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='m424-408-86-86q-11-11-28-11t-28 11q-11 11-11 28t11 28l114 114q12 12 28 12t28-12l226-226q11-11 11-28t-11-28q-11-11-28-11t-28 11L424-408Zm56 328q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z'/></svg>");
+      --i-error: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'><path d='M508.5-291.5Q520-303 520-320t-11.5-28.5Q497-360 480-360t-28.5 11.5Q440-337 440-320t11.5 28.5Q463-280 480-280t28.5-11.5Zm0-160Q520-463 520-480v-160q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640v160q0 17 11.5 28.5T480-440q17 0 28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z'/></svg>");
+    }
+
+    :root[data-ci-theme="dark"] {
+      color-scheme: dark;
+      --md-primary: #9ccaff;
+      --md-on-primary: #003256;
+      --md-primary-container: #0f4a75;
+      --md-on-primary-container: #d0e4ff;
+      --md-secondary-container: #384858;
+      --md-on-secondary-container: #d6e4f7;
+      --md-surface: #111418;
+      --md-surface-container-low: #191c20;
+      --md-surface-container: #1d2024;
+      --md-surface-container-highest: #32353a;
+      --md-on-surface: #e1e2e8;
+      --md-on-surface-variant: #c3c7cf;
+      --md-outline: #8d9199;
+      --md-outline-variant: #43474e;
+      --md-error: #ffb4ab;
+      --md-success: #98d597;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Google Sans", Roboto, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      margin: 0;
+      padding: 4px 12px 16px;
+      width: 384px;
+      background: var(--md-surface);
+      color: var(--md-on-surface);
+      font-size: 14px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Icon via mask: <el class="ms" style="--icon: var(--i-x)"> or a ::before */
+    .with-icon::before {
+      content: '';
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      background: currentColor;
+      -webkit-mask: var(--icon) center / contain no-repeat;
+      mask: var(--icon) center / contain no-repeat;
+    }
+
+    .row { display: flex; align-items: center; gap: 8px; }
+
+    /* Top app bar */
+    .header-row {
+      justify-content: space-between;
+      min-height: 56px;
+      padding: 0 0 0 4px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+
+    /* Buttons */
+    button, .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--md-primary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.2s var(--md-ease), color 0.2s var(--md-ease);
+    }
+
+    button:hover, .btn:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+    button:active, .btn:active { background: color-mix(in srgb, currentColor 12%, transparent); }
+
+    button:focus-visible, .btn:focus-visible, input:focus-visible + .slider, a:focus-visible {
+      outline: 2px solid var(--md-primary);
+      outline-offset: 2px;
+    }
+
+    /* Reset: icon button; the label stays in the DOM for screen readers and as a tooltip */
+    #reset {
+      --icon: var(--i-restart-alt);
+      width: 36px;
+      padding: 0;
+      font-size: 0;
+      color: var(--md-on-surface-variant);
+    }
+
+    #reset::before { width: 20px; height: 20px; }
+
+    #donate {
+      --icon: var(--i-favorite);
+      padding: 0 16px 0 12px;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+
+    #donate:hover { background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)); }
+
+    #notionAdd {
+      --icon: var(--i-add);
+      padding: 0 16px 0 12px;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+
+    #notionAdd:hover { background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)); }
+
+    /* Cards & sections */
+    .card {
+      border-radius: 16px;
+      padding: 12px 16px 8px;
+      background: var(--md-surface-container-low);
+      margin-bottom: 12px;
+    }
+
+    .group-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--md-primary);
+      letter-spacing: 0.02em;
+      margin: 0 0 4px;
+    }
+
+    .group-item { padding: 10px 0; }
+    .group-item + .group-item { border-top: 1px solid var(--md-outline-variant); }
+
+    .label {
+      font-size: 14px;
+      color: var(--md-on-surface);
+      margin-bottom: 6px;
+    }
+
+    .switch-row .label { margin-bottom: 0; flex: 1; }
+
+    .help { font-size: 12px; color: var(--md-on-surface-variant); line-height: 1.5; }
+
+    /* Switch (M3) */
+    .switch-row { justify-content: space-between; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      flex: 0 0 auto;
+      width: 52px;
+      height: 32px;
+    }
+
+    .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      background: var(--md-surface-container-highest);
+      border: 2px solid var(--md-outline);
+      transition: background-color 0.2s var(--md-ease), border-color 0.2s var(--md-ease);
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--md-outline);
+      transform: translateY(-50%);
+      transition: left 0.25s var(--md-ease), width 0.2s var(--md-ease), height 0.2s var(--md-ease), background-color 0.2s var(--md-ease);
+    }
+
+    .slider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 24px;
+      width: 16px;
+      height: 16px;
+      transform: translateY(-50%) scale(0.4);
+      opacity: 0;
+      background: var(--md-primary);
+      -webkit-mask: var(--i-check) center / contain no-repeat;
+      mask: var(--i-check) center / contain no-repeat;
+      transition: opacity 0.2s var(--md-ease), transform 0.25s var(--md-ease);
+    }
+
+    .switch:hover .slider::before { background: var(--md-on-surface-variant); }
+
+    .switch input:checked + .slider {
+      background: var(--md-primary);
+      border-color: var(--md-primary);
+    }
+
+    .switch input:checked + .slider::before {
+      left: 20px;
+      width: 24px;
+      height: 24px;
+      background: var(--md-on-primary);
+    }
+
+    .switch input:checked + .slider::after { opacity: 1; transform: translateY(-50%) scale(1); }
+
+    /* Slider (M3) — --p is set from panel.js */
+    .value {
+      min-width: 48px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 24px;
+      margin: 0 4px 0 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--md-primary) var(--p, 50%), var(--md-secondary-container) var(--p, 50%));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: -8px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-primary) 12%, transparent);
+      transition: box-shadow 0.2s var(--md-ease);
+    }
+
+    input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-primary) 8%, transparent); }
+    input[type="range"]:active::-webkit-slider-thumb,
+    input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 10px color-mix(in srgb, var(--md-primary) 14%, transparent); }
+    input[type="range"]:focus-visible { outline: none; }
+
+    /* Outlined text fields */
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--md-outline);
+      background: transparent;
+      color: var(--md-on-surface);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s var(--md-ease), box-shadow 0.15s var(--md-ease);
+    }
+
+    input[type="text"]:hover,
+    input[type="password"]:hover { border-color: var(--md-on-surface); }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--md-primary);
+      box-shadow: inset 0 0 0 1px var(--md-primary);
+    }
+
+    input::placeholder { color: var(--md-on-surface-variant); opacity: 0.8; }
+
+    .input-stack { display: flex; flex-direction: column; gap: 8px; }
+    .input-stack > .label { margin-bottom: 0; }
+
+    /* Notion profiles */
+    .notion-profiles { display: flex; flex-direction: column; gap: 8px; }
+
+    .profile-card {
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 12px;
+      padding: 10px 12px 12px;
+      background: var(--md-surface);
+      transition: background-color 0.2s var(--md-ease), border-color 0.2s var(--md-ease);
+    }
+
+    .profile-card.is-active {
+      border-color: transparent;
+      background: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+
+    .profile-head { justify-content: space-between; gap: 6px; }
+    .profile-card.is-editing .profile-head { margin-bottom: 10px; }
+
+    .profile-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+
+    .profile-radio {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 0 0 auto;
+      position: relative;
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      border-radius: 50%;
+      border: 2px solid var(--md-on-surface-variant);
+      background: transparent;
+      cursor: pointer;
+      transition: border-color 0.2s var(--md-ease), box-shadow 0.2s var(--md-ease);
+    }
+
+    .profile-radio::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      transform: scale(0);
+      transition: transform 0.2s var(--md-ease);
+    }
+
+    .profile-radio:hover { box-shadow: 0 0 0 8px color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+    .profile-radio:checked { border-color: var(--md-primary); }
+    .profile-radio:checked::after { transform: scale(1); }
+    .profile-radio:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+
+    .profile-name { height: 36px; flex: 1; min-width: 0; }
+
+    .profile-name-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-actions { display: flex; gap: 0; align-items: center; flex: 0 0 auto; }
+
+    .profile-actions button { height: 32px; padding: 0 10px; font-size: 12px; }
+    .profile-card.is-active .profile-actions button { color: var(--md-on-secondary-container); }
+    .profile-actions .profile-remove { color: var(--md-error) !important; }
+
+    .profile-active {
+      --icon: var(--i-check);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 8px 0 6px;
+      margin-right: 2px;
+      border-radius: 6px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .profile-active::before { width: 14px; height: 14px; }
+    .profile-active:empty { display: none; }
+
+    .profile-title { font-size: 12px; color: var(--md-on-surface-variant); }
+
+    .profile-summary {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 6px 0 0 26px;
+      font-size: 12px;
+      color: var(--md-on-surface-variant);
+    }
+
+    .profile-card.is-active .profile-summary,
+    .profile-card.is-active .profile-title { color: color-mix(in srgb, var(--md-on-secondary-container) 75%, transparent); }
+
+    .profile-summary-db { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .profile-card.is-editing .profile-summary,
+    .profile-card.is-editing .profile-name-text,
+    .profile-card:not(.is-editing) .profile-name,
+    .profile-card:not(.is-editing) .profile-fields { display: none; }
+
+    .profile-fields .label { font-size: 12px; color: var(--md-on-surface-variant); margin: 2px 0 -2px; }
+    .profile-card.is-active .profile-fields .label { color: inherit; }
+
+    .notion-profile-actions { justify-content: flex-end; margin-top: 4px; }
+
+    .notion-check-row { min-height: 20px; }
+    #notionStatus { flex: 1; display: inline-flex; align-items: center; gap: 6px; }
+    #notionStatus:empty { display: none; }
+    #notionStatus[data-kind="ok"] { --icon: var(--i-check-circle); color: var(--md-success); }
+    #notionStatus[data-kind="error"] { --icon: var(--i-error); color: var(--md-error); }
+    #notionStatus:not([data-kind="ok"]):not([data-kind="error"])::before { display: none; }
+
+    /* Setup guide: outlined card */
+    .guide {
+      border: 1px solid var(--md-outline-variant);
+      border-radius: 12px;
+      padding: 12px 12px 8px;
+      margin: 8px 0 4px;
+    }
+
+    .guide-title {
+      --icon: var(--i-info);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--md-on-surface);
+    }
+
+    .guide-title::before { color: var(--md-primary); }
+
+    .guide-steps {
+      margin: 8px 0 6px;
+      padding-left: 20px;
+      color: var(--md-on-surface-variant);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .guide-actions { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 0 -10px; }
+
+    .guide-link {
+      --icon: var(--i-open-in-new);
+      flex-direction: row-reverse;
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .guide-link-inline {
+      color: var(--md-primary);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .guide-link-inline:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="row header-row">
+    <div class="title" id="title"></div>
+    <div class="row header-actions">
+      <button id="reset" class="with-icon" type="button"></button>
+      <a id="donate" class="btn with-icon" href="https://ko-fi.com/rympws" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="group-title" id="labelDisplayGroup"></div>
+    <div class="group-item">
+      <div class="row switch-row">
+        <div class="label" id="labelEnabled"></div>
+        <label class="switch">
+          <input id="enabled" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+    <div class="group-item">
+      <div class="label" id="labelEdgeWidth"></div>
+      <div class="row">
+        <input id="edgeWidth" type="range" min="1" max="6" step="0.5" />
+        <div class="value" id="edgeWidthVal"></div>
+      </div>
+    </div>
+    <div class="group-item">
+      <div class="label" id="labelEdgePad"></div>
+      <div class="row">
+        <input id="edgePad" type="range" min="0" max="40" step="1" />
+        <div class="value" id="edgePadVal"></div>
+      </div>
+    </div>
+    <div class="group-item">
+      <div class="row switch-row">
+        <div class="label" id="labelShowStatus"></div>
+        <label class="switch">
+          <input id="showStatus" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="group-title" id="labelNotion"></div>
+    <div class="input-stack">
+      <div class="label" id="labelNotionProfiles"></div>
+      <div id="notionProfiles" class="notion-profiles"></div>
+      <div class="row notion-profile-actions">
+        <button id="notionAdd" class="with-icon" type="button"></button>
+      </div>
+      <div class="help" id="notionHelp"></div>
+      <div class="guide">
+        <div class="guide-title with-icon" id="notionGuideTitle"></div>
+        <ol class="guide-steps">
+          <li id="notionGuideStep1"></li>
+          <li><a class="guide-link-inline" id="notionGuideStep2Link" href="https://www.notion.so/my-integrations" target="_blank" rel="noopener noreferrer"></a></li>
+          <li id="notionGuideStep3"></li>
+          <li id="notionGuideStep4"></li>
+        </ol>
+        <div class="help" id="notionGuideAlt"></div>
+        <div class="guide-actions">
+          <a class="guide-link btn with-icon" id="notionGuideHelp" href="https://developers.notion.com/docs/create-a-notion-integration" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+      </div>
+      <div class="row notion-check-row">
+        <div class="help with-icon" id="notionStatus" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row footer-row"></div>
+
+  <script src="settingsStore.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>
